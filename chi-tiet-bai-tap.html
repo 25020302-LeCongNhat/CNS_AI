@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chi Tiết Báo Cáo Kỹ Thuật | Lê Công Nhật</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #c2410c;       /* Terracotta (Cam đất) - Ấm áp, hiện đại và nổi bật */
+    --primary-dark: #9a3412;  /* Terracotta đậm */
+    --primary-light: #ffedd5; /* Cam kem nhạt nhẹ nhàng */
+    --secondary: #0f172a;     /* Slate 900 - Đen nhám sang trọng */
+    --bg-light: #fafaf9;      /* Stone 50 - Nền trắng ấm tinh tế */
+    --bg-alt: #f5f5f4;        /* Stone 100 */
+    --white: #ffffff;
+    --text-main: #44403c;     /* Stone 700 - Giảm độ chói của chữ */
+    --text-muted: #78716c;    /* Stone 500 */
+    --accent: #0d9488;        /* Deep Teal (Xanh ngọc biển sẫm) - Điểm nhấn tương phản cực sắc sảo */
+    --glass: rgba(255, 255, 255, 0.85);
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg-main); color: var(--text-main); line-height: 1.7; display: flex; }
+
+  /* READING PROGRESS BAR */
+  #progress-container { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: transparent; z-index: 1000; }
+  #progress-bar { height: 100%; background: var(--primary); width: 0%; border-radius: 0 2px 2px 0; box-shadow: 0 0 10px rgba(37,99,235,0.5);}
+
+  /* SIDEBAR */
+  .sidebar { position: fixed; top: 0; left: 0; width: 320px; height: 100vh; background: var(--white); border-right: 1px solid var(--border); padding: 2.5rem 2rem; overflow-y: auto; z-index: 100; box-shadow: 4px 0 20px rgba(0,0,0,0.02); }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-family: 'Fira Code', monospace; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-decoration: none; margin-bottom: 2.5rem; transition: color 0.2s; }
+  .back-link:hover { color: var(--primary); }
+  .sidebar-title { font-size: 1.2rem; font-weight: 800; color: var(--secondary); margin-bottom: 1.5rem; letter-spacing: -0.5px;}
+  .nav-list { list-style: none; }
+  .nav-list li { margin-bottom: 0.5rem; }
+  .nav-list a { display: block; padding: 0.75rem 1rem; border-radius: 8px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; border-left: 3px solid transparent; }
+  .nav-list a:hover { background: var(--bg-main); color: var(--primary); }
+  .nav-list a.active { background: var(--primary-light); color: var(--primary-dark); border-left-color: var(--primary); font-weight: 700; }
+  
+  /* Link chuyển tới trang Tổng kết */
+  .nav-summary-link a { color: var(--primary); background: var(--primary-light); display: flex; align-items: center; gap: 0.5rem; }
+  .nav-summary-link a:hover { background: var(--primary); color: var(--white); border-left-color: transparent; }
+
+  /* MAIN CONTENT */
+  .main-content { margin-left: 320px; padding: 4rem 5rem; width: calc(100% - 320px); }
+  .content-wrapper { max-width: 900px; margin: 0 auto; }
+  .project-section { margin-bottom: 6rem; padding-bottom: 4rem; border-bottom: 1px dashed var(--border); }
+  .project-section:last-child { border-bottom: none; }
+
+  .project-tag { font-family: 'Fira Code', monospace; display: inline-block; background: var(--secondary); color: var(--accent); padding: 0.4rem 1rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+  .project-title { font-size: 2.2rem; font-weight: 800; color: var(--secondary); margin-bottom: 2.5rem; line-height: 1.3; letter-spacing: -1px;}
+
+  /* INFO CARDS CẤU TRÚC 1 CỘT XẾP DỌC */
+  .info-cards-container { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem; }
+  .info-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.02); page-break-inside: avoid; }
+  .info-card-header { display: flex; align-items: center; gap: 0.5rem; color: var(--primary-dark); font-size: 1.15rem; font-weight: 800; margin-bottom: 1rem; border-bottom: 2px solid var(--primary-light); padding-bottom: 0.6rem; font-family: 'Fira Code', monospace; }
+  .info-card-body p { margin-bottom: 0.8rem; text-align: justify; }
+  .info-card-body ul { margin-left: 1.5rem; margin-bottom: 0.5rem; }
+  .info-card-body li { margin-bottom: 0.5rem; }
+  .info-card-body code { font-family: 'Fira Code', monospace; background: #f1f5f9; color: #be123c; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.85em; }
+
+  /* PDF EMBED VIEWER VÀ NÚT MỞ RỘNG */
+  .pdf-viewer-container { margin-top: 2.5rem; background: var(--secondary); border-radius: 12px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+  
+  /* Cập nhật header dạng flexbox để chứa nút */
+  .pdf-viewer-header { background: var(--secondary); padding: 0.8rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;}
+  
+  .pdf-viewer-title { color: var(--white); font-family: 'Fira Code', monospace; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;}
+  
+  /* Nút Mở Toàn Màn Hình */
+  .pdf-fallback-btn { background: var(--primary); color: var(--white); text-decoration: none; padding: 0.4rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; transition: 0.3s; border: 1px solid var(--primary-light);}
+  .pdf-fallback-btn:hover { background: var(--white); color: var(--primary); }
+  
+  .pdf-viewer-container iframe { width: 100%; height: 800px; border: none; display: block; background: #e2e8f0;}
+
+  /* BACK TO TOP BUTTON */
+  .back-to-top { position: fixed; bottom: 2rem; right: 2rem; background: var(--secondary); color: white; width: 45px; height: 45px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; opacity: 0; pointer-events: none; transition: 0.3s; box-shadow: 0 10px 20px rgba(15,23,42,0.3); z-index: 1000; font-weight: bold;}
+  .back-to-top.show { opacity: 1; pointer-events: auto; }
+  .back-to-top:hover { transform: translateY(-3px); background: var(--primary); }
+
+  /* REVEAL ANIMATION */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.active { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1024px) {
+    .sidebar { width: 260px; padding: 2rem 1.5rem;}
+    .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 3rem; }
+    .pdf-viewer-container iframe { height: 650px; }
+  }
+  @media (max-width: 768px) {
+    body { flex-direction: column; }
+    .sidebar { position: relative; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); z-index: 1; }
+    .main-content { margin-left: 0; width: 100%; padding: 2rem 1.5rem; }
+    .pdf-viewer-container iframe { height: 500px; }
+    /* Responsive cho thẻ header chứa nút */
+    .pdf-viewer-header { flex-direction: column; gap: 0.8rem; align-items: flex-start;}
+  }
+
+  /* CHẾ ĐỘ THIẾT LẬP KHI XUẤT RA PDF (CTRL + P) */
+  @media print {
+    html, body {
+      -webkit-print-color-adjust: exact !important; 
+      print-color-adjust: exact !important;
+      background: var(--bg-main) !important;
+    }
+    #progress-container, .back-to-top { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .sidebar { position: static !important; width: 100% !important; height: auto !important; border-right: none !important; border-bottom: 2px solid var(--primary) !important; padding: 0 0 1rem 0 !important; margin-bottom: 2rem !important; }
+    .main-content { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+    
+    .info-card { break-inside: avoid; border: 1px solid var(--border) !important; margin-bottom: 1rem; box-shadow: none !important; background: #ffffff !important; }
+    .project-section { page-break-inside: avoid; margin-bottom: 3rem !important; padding-bottom: 2rem !important; }
+    
+    .pdf-viewer-container iframe { display: none !important; }
+    .pdf-viewer-container { border: 2px dashed var(--primary) !important; padding: 1.5rem; text-align: center; color: var(--secondary) !important; background: #e0f2fe !important; box-shadow: none !important; break-inside: avoid;}
+    .pdf-viewer-container::after { content: "📄 [Nội Dung Minh Chứng PDF] Trình duyệt không hỗ trợ in lồng file PDF. Vui lòng xem chi tiết trong file PDF báo cáo gốc đi kèm thư mục dự án."; display: block; font-weight: bold; margin-top: 5px; }
+    .pdf-fallback-btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  
+  <div id="progress-container"><div id="progress-bar"></div></div>
+
+  <aside class="sidebar">
+    <a href="index.html" class="back-link">&lt; Trở về Trang chủ</a>
+    <h2 class="sidebar-title">System Architecture & Reports</h2>
+    <ul class="nav-list">
+      <li><a href="#bai1" class="nav-link">1. Quản lý Hệ thống File</a></li>
+      <li><a href="#bai2" class="nav-link">2. Đánh giá Thông tin Học thuật</a></li>
+      <li><a href="#bai3" class="nav-link">3. Kỹ thuật Prompt Hiệu quả</a></li>
+      <li><a href="#bai4" class="nav-link">4. Quản lý Dự án Nhóm</a></li>
+      <li><a href="#bai5" class="nav-link">5. AI Sáng tạo: Biến đổi Khí hậu</a></li>
+      <li><a href="#bai6" class="nav-link">6. Sử dụng AI Có Trách Nhiệm</a></li>
+      <li class="nav-summary-link" style="margin-top: 2rem; border-top: 1px dashed var(--border); padding-top: 1.5rem;">
+        <a href="tong-ket.html" class="nav-link">
+          <span>✨</span> Xem Tổng Kết & Đánh Giá
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="content-wrapper">
+
+      <section id="bai1" class="project-section">
+        <div class="project-tag reveal">Bài tập 1 - Mục 1.4</div>
+        <h1 class="project-title reveal">Quản lý Hệ thống Tệp tin và Thư mục Windows</h1>
+        
+        <div class="info-cards-container reveal">
+          <div class="info-card">
+            <div class="info-card-header">🎯 Mục tiêu</div>
+            <div class="info-card-body">
+              <p>Nắm vững tư duy quản lý tài nguyên số trên hệ điều hành Windows thông qua File Explorer. Phân cấp dữ liệu logic giúp tăng tốc độ tra cứu và tổ chức thông tin học thuật/cá nhân.</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-card-header">📝 Tóm tắt quá trình thực hiện</div>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Bước 1:</strong> Sử dụng tổ hợp phím <code>Windows + E</code> mở File Explorer và truy cập vào ổ đĩa.</li>
+                <li><strong>Bước 2:</strong> Khởi tạo cây thư mục hệ thống <code>ThucHanh_LeCongNhat</code> và tổ chức các thư mục con bên trong.</li>
+                <li><strong>Bước 3:</strong> Thực hiện các lệnh cơ bản: Cắt (Cut), Sao chép (Copy), và Dán (Paste) để phân bổ các file <code>GhiChuQuanTrong.txt</code> và <code>DiChuyen.txt</code> vào đúng vị trí.</li>
+                <li><strong>Bước 4:</strong> Xóa file (Shift + Delete và Xóa tạm thời), sau đó truy cập vào Recycle Bin để khôi phục tệp tin (Restore) thành công về thư mục gốc.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container reveal">
+          <div class="pdf-viewer-header">
+            <span class="pdf-viewer-title">📄 Trình xem toàn phần tài liệu: Bai1_BaiTap1_Muc1_4.pdf</span>
+            <a href="Bai1_BaiTap1_Muc1_4.pdf" target="_blank" class="pdf-fallback-btn">Mở Toàn Màn Hình</a>
+          </div>
+          <iframe src="Bai1_BaiTap1_Muc1_4.pdf#toolbar=0" title="Bài tập 1 PDF"></iframe>
+        </div>
+      </section>
+
+      <section id="bai2" class="project-section">
+        <div class="project-tag reveal">Bài tập 2 - Mục 2.4</div>
+        <h1 class="project-title reveal">Tìm kiếm và Đánh giá Thông tin Học thuật: Mô hình LLM trong Khoa học Máy tính</h1>
+        
+        <div class="info-cards-container reveal">
+          <div class="info-card">
+            <div class="info-card-header">🎯 Mục tiêu</div>
+            <div class="info-card-body">
+              <p>Phát triển năng lực nghiên cứu khoa học chuyên sâu, tìm kiếm và phân tích độ tin cậy của các bài báo học thuật liên quan đến Mô hình Ngôn ngữ Lớn (Large Language Models - LLM) và kiến trúc Transformer nền tảng trong lĩnh vực Công nghệ Thông tin.</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-card-header">📝 Tóm tắt quá trình thực hiện</div>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Xác định phạm vi:</strong> Khoanh vùng tìm kiếm vào kiến trúc Transformer, mô hình GPT, LLAMA, BERT và các ứng dụng downstream của LLM.</li>
+                <li><strong>Truy vấn CSDL:</strong> Tìm kiếm và chọn lọc 11 tài liệu uy tín từ các tạp chí, hội nghị chuyên ngành (như IEEE TKDE, ACM Computing Surveys, Nature, NeurIPS, arXiv).</li>
+                <li><strong>Phân tích tài liệu:</strong> Đánh giá độ tin cậy dựa trên tác giả, nguồn gốc, phương pháp nghiên cứu và số lượng trích dẫn (điển hình như công trình của Vaswani, LeCun, Bengio, Hinton).</li>
+                <li><strong>Hoàn thiện:</strong> Tổng hợp phân tích các điểm mạnh/yếu của nguồn thông tin và lập danh mục Tài liệu tham khảo theo đúng quy chuẩn định dạng Harvard.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container reveal">
+          <div class="pdf-viewer-header">
+            <span class="pdf-viewer-title">📄 Trình xem toàn phần tài liệu: Bai2_BaiTap2_Muc2_4.pdf</span>
+            <a href="Bai2_BaiTap2_Muc2_4.pdf" target="_blank" class="pdf-fallback-btn">Mở Toàn Màn Hình</a>
+          </div>
+          <iframe src="Bai2_BaiTap2_Muc2_4.pdf#toolbar=0" title="Bài tập 2 PDF"></iframe>
+        </div>
+      </section>
+
+      <section id="bai3" class="project-section">
+        <div class="project-tag reveal">Bài tập 3 - Mục 3.4</div>
+        <h1 class="project-title reveal">Kỹ thuật Viết Prompt Hiệu quả cho Mô hình Ngôn ngữ Lớn (LLM)</h1>
+        
+        <div class="info-cards-container reveal">
+          <div class="info-card">
+            <div class="info-card-header">🎯 Mục tiêu</div>
+            <div class="info-card-body">
+              <p>Biến LLMs thành một công cụ học tập thông qua Kỹ nghệ Câu lệnh (Prompt Engineering). Ứng dụng cụ thể để tóm tắt tài liệu học thuật, giải thích khái niệm phức tạp (Toán học), và tạo bộ câu hỏi ôn tập (Lập trình Hướng đối tượng OOP).</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-card-header">📝 Tóm tắt quá trình thực hiện</div>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Lựa chọn tác vụ:</strong> Triển khai kiểm thử trên 3 bài toán trọng điểm: Tóm tắt bài đọc, Giải thích khái niệm (đạo hàm), và Tạo bộ câu hỏi ôn tập (OOP).</li>
+                <li><strong>Xây dựng Prompt theo 3 cấp độ:</strong> Phát triển tuần tự từ <em>Prompt cơ bản</em> ➜ <em>Prompt cải tiến</em> ➜ <em>Prompt nâng cao</em> (áp dụng Role Prompting, Chain-of-Thought, Few-shot và thang đo Bloom).</li>
+                <li><strong>Thực nghiệm & Phân tích:</strong> Chạy thử nghiệm và so sánh 9 mẫu prompt. Nhận thấy rõ Prompt nâng cao đem lại đầu ra có cấu trúc sư phạm tốt, chiều sâu tư duy cao nhất.</li>
+                <li><strong>Đúc kết nguyên tắc:</strong> Rút ra 6 nguyên tắc cốt lõi khi làm việc với AI: Xác định đối tượng, Gán vai trò (Role), Chia nhỏ yêu cầu (CoT), Dùng ví dụ (Few-Shot), Giới hạn ràng buộc và Tinh chỉnh liên tục.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container reveal">
+          <div class="pdf-viewer-header">
+            <span class="pdf-viewer-title">📄 Trình xem toàn phần tài liệu: Bai3_BaiTap2_Muc3_4.pdf</span>
+            <a href="Bai3_BaiTap2_Muc3_4.pdf" target="_blank" class="pdf-fallback-btn">Mở Toàn Màn Hình</a>
+          </div>
+          <iframe src="Bai3_BaiTap2_Muc3_4.pdf#toolbar=0" title="Bài tập 3 PDF"></iframe>
+        </div>
+      </section>
+
+      <section id="bai4" class="project-section">
+        <div class="project-tag reveal">Bài tập 4 - Mục 4.4</div>
+        <h1 class="project-title reveal">Kỹ năng Làm việc Nhóm và Hệ sinh thái Công cụ Trực tuyến</h1>
+        
+        <div class="info-cards-container reveal">
+          <div class="info-card">
+            <div class="info-card-header">🎯 Mục tiêu</div>
+            <div class="info-card-body">
+              <p>Tổ chức không gian làm việc số, ứng dụng tư duy quản trị luồng công việc (Workflow) chuyên nghiệp và tương tác hiệu quả cho dự án nhóm "Hệ thống đấu giá trực tuyến (Auction System)".</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-card-header">📝 Tóm tắt quá trình thực hiện</div>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Tích hợp công cụ:</strong> Lựa chọn 05 nền tảng: Notion (quản lý dự án Kanban), Discord/Messenger (giao tiếp, họp), Google Docs (soạn thảo chung) và Google Drive (lưu trữ/chia sẻ).</li>
+                <li><strong>Giải quyết thách thức phân tán thông tin:</strong> Chủ động tổng hợp các kết luận cuối ngày từ Messenger và cập nhật vào mục "Discussion Note" trên Notion.</li>
+                <li><strong>Giải quyết xung đột dữ liệu:</strong> Đề xuất nhóm sử dụng chế độ đề xuất (Suggesting Mode) trên Google Docs và phân chia Heading rõ ràng cho từng cá nhân.</li>
+                <li><strong>Quản lý tiến độ:</strong> Thiết lập bot tự động trên Discord thông báo định kỳ vào 20:00 hàng ngày, nhắc nhở kéo thẻ cập nhật trạng thái Task.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container reveal">
+          <div class="pdf-viewer-header">
+            <span class="pdf-viewer-title">📄 Trình xem toàn phần tài liệu: Bai4_BaiTap3_Muc4_4.pdf</span>
+            <a href="Bai4_BaiTap3_Muc4_4.pdf" target="_blank" class="pdf-fallback-btn">Mở Toàn Màn Hình</a>
+          </div>
+          <iframe src="Bai4_BaiTap3_Muc4_4.pdf#toolbar=0" title="Bài tập 4 PDF"></iframe>
+        </div>
+      </section>
+
+      <section id="bai5" class="project-section">
+        <div class="project-tag reveal">Bài tập 5 - Mục 5.4</div>
+        <h1 class="project-title reveal">Sử dụng Công cụ AI Tạo sinh: Bài viết Truyền thông Biến đổi Khí hậu</h1>
+        
+        <div class="info-cards-container reveal">
+          <div class="info-card">
+            <div class="info-card-header">🎯 Mục tiêu</div>
+            <div class="info-card-body">
+              <p>Trải nghiệm thực tế và kết hợp sức mạnh của đa dạng nền tảng AI tạo sinh để soạn thảo, tạo hình ảnh và thiết kế một bài viết truyền thông thuyết phục về "Biến đổi khí hậu và tác động tại Việt Nam".</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-card-header">📝 Tóm tắt quá trình thực hiện</div>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Soạn thảo nội dung (Claude):</strong> Sử dụng Claude để xây dựng dàn ý 5 phần và viết bản nháp hướng đến thanh niên 18-25 tuổi. Sau đó tự hiệu đính, lồng ghép ví dụ người dân miền Trung thực tế để mang lại cảm xúc.</li>
+                <li><strong>Tạo hình ảnh minh họa (DALL-E 3):</strong> Cung cấp prompt chi tiết bằng tiếng Anh nhằm tái hiện khung cảnh làng ven biển ngập lụt dưới ánh chiều tà, chỉnh sửa hậu kỳ màu sắc để truyền tải thông điệp.</li>
+                <li><strong>Thiết kế bố cục (Canva AI):</strong> Sử dụng tính năng Magic Design để chọn layout chuyên nghiệp. Cân đối màu sắc (xanh biển/lá cây) và thay đổi Typography cho phù hợp ấn phẩm truyền thông.</li>
+                <li><strong>Phân tích đạo đức sáng tạo:</strong> Đánh giá ranh giới về minh bạch, bảo vệ bản quyền sở hữu trí tuệ và ngăn ngừa "ảo giác AI", nhấn mạnh việc con người vẫn đóng vai trò giám đốc sáng tạo quyết định.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container reveal">
+          <div class="pdf-viewer-header">
+            <span class="pdf-viewer-title">📄 Trình xem toàn phần tài liệu: Bai5_BaiTap2_Muc5_4.pdf</span>
+            <a href="Bai5_BaiTap2_Muc5_4.pdf" target="_blank" class="pdf-fallback-btn">Mở Toàn Màn Hình</a>
+          </div>
+          <iframe src="Bai5_BaiTap2_Muc5_4.pdf#toolbar=0" title="Bài tập 5 PDF"></iframe>
+        </div>
+      </section>
+
+      <section id="bai6" class="project-section">
+        <div class="project-tag reveal">Bài tập 6 - Mục 6.4</div>
+        <h1 class="project-title reveal">Sử dụng AI Có Trách nhiệm Trong Học thuật & Nghiên cứu</h1>
+        
+        <div class="info-cards-container reveal">
+          <div class="info-card">
+            <div class="info-card-header">🎯 Mục tiêu</div>
+            <div class="info-card-body">
+              <p>Đánh giá các khía cạnh đạo đức, phân biệt ranh giới giữa việc hỗ trợ học tập và gian lận học thuật, đồng thời ban hành bộ nguyên tắc cá nhân và quy trình chuẩn để sử dụng AI một cách liêm chính.</p>
+            </div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-card-header">📝 Tóm tắt quá trình thực hiện</div>
+            <div class="info-card-body">
+              <ul>
+                <li><strong>Nghiên cứu chính sách:</strong> Tìm hiểu, đối chiếu hướng dẫn sử dụng công cụ AI trong học tập của Đại học Bách Khoa Hà Nội (HUST) và ĐH Công nghệ (UET) về yêu cầu khai báo minh bạch.</li>
+                <li><strong>Thực hành bài luận:</strong> Sử dụng Claude hỗ trợ lên dàn ý cho bài luận môn Kinh tế số. Tự xác minh độc lập các số liệu (báo cáo WEF, ILO) và áp dụng chuẩn trích dẫn nguồn AI.</li>
+                <li><strong>Thiết lập 7 Nguyên tắc Cá nhân:</strong> Bao gồm: Minh bạch, Chịu trách nhiệm, Xác minh thông tin độc lập, Nâng cao tư duy không phụ thuộc, Tuân thủ, Bảo mật thông tin, và Rèn luyện tư duy phê phán.</li>
+                <li><strong>Thiết kế Infographic:</strong> Tổng hợp toàn bộ phổ sử dụng AI từ "Hợp lý" đến "Gian lận", quy trình 5 bước làm việc chuẩn và checklist tự kiểm tra đạo đức học thuật trước khi nộp bài.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdf-viewer-container reveal">
+          <div class="pdf-viewer-header">
+            <span class="pdf-viewer-title">📄 Trình xem toàn phần tài liệu: Bai6_BaiTap4_Muc6_4.pdf</span>
+            <a href="Bai6_BaiTap4_Muc6_4.pdf" target="_blank" class="pdf-fallback-btn">Mở Toàn Màn Hình</a>
+          </div>
+          <iframe src="Bai6_BaiTap4_Muc6_4.pdf#toolbar=0" title="Bài tập 6 PDF"></iframe>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <a href="#bai1" class="back-to-top" aria-label="Cuộn lên đầu trang">^</a>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      
+      // Reveal Animation
+      const elementsToReveal = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active'); 
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+      elementsToReveal.forEach(el => revealObserver.observe(el));
+
+      // Scrollspy
+      const sections = document.querySelectorAll("section[id]");
+      const navLinks = document.querySelectorAll(".nav-link");
+      const spyObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const currentId = entry.target.getAttribute("id");
+            navLinks.forEach(link => link.classList.remove("active"));
+            // Bỏ qua thẻ "Tổng kết" vì nó trỏ ra file ngoài
+            if (currentId) {
+                const activeLink = document.querySelector(`.nav-list li:not(.nav-summary-link) .nav-link[href="#${currentId}"]`);
+                if(activeLink) activeLink.classList.add("active");
+            }
+          }
+        });
+      }, { rootMargin: "-20% 0px -60% 0px", threshold: 0 });
+      sections.forEach(sec => spyObserver.observe(sec));
+
+      // Back To Top
+      const backToTopBtn = document.querySelector('.back-to-top');
+      window.addEventListener('scroll', () => {
+        if(window.scrollY > 400) {
+          backToTopBtn.classList.add('show');
+        } else {
+          backToTopBtn.classList.remove('show');
+        }
+      });
+      
+      // Reading Progress Bar
+      window.onscroll = function() {
+        let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        let scrolled = (winScroll / height) * 100;
+        document.getElementById("progress-bar").style.width = scrolled + "%";
+      };
+    });
+  </script>
+</body>
+</html>
